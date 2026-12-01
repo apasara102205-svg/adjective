@@ -1,0 +1,2305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Adjective Basket Challenge – 3D Classroom Learning Game</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & 3D CARTOON CLAY/TOY STYLING SYSTEM
+       ========================================================================== */
+    :root {
+      --bg-sky-top: #cbeeff;
+      --bg-sky-bottom: #f6fbff;
+      --classroom-floor: #f3d7b6;
+      --classroom-trim: #d9a773;
+
+      /* Team Colors */
+      --team-red: #ff4757;
+      --team-red-dark: #c0392b;
+      --team-red-light: #ffe0e3;
+
+      --team-blue: #1e90ff;
+      --team-blue-dark: #1565c0;
+      --team-blue-light: #dceeff;
+
+      --team-green: #2ed573;
+      --team-green-dark: #1b9e50;
+      --team-green-light: #dafbe7;
+
+      --team-yellow: #ffa502;
+      --team-yellow-dark: #cc8000;
+      --team-yellow-light: #fff3d1;
+
+      /* Basket Colors */
+      --basket-quality: #2980b9;
+      --basket-quality-top: #54a0ff;
+      --basket-quality-shadow: #174c70;
+
+      --basket-quantity: #27ae60;
+      --basket-quantity-top: #2ed573;
+      --basket-quantity-shadow: #146336;
+
+      --basket-number: #8e44ad;
+      --basket-number-top: #a55eea;
+      --basket-number-shadow: #522366;
+
+      /* Typography & Surfaces */
+      --font-main: 'Comic Sans MS', 'Chalkboard SE', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+      --card-surface: #ffffff;
+      --text-dark: #2c3e50;
+      --text-muted: #5f6f81;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      font-family: var(--font-main);
+      color: var(--text-dark);
+      background: linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-sky-bottom) 72%, var(--classroom-floor) 72%, #e6be94 100%);
+    }
+
+    /* Decorative Classroom Background Elements */
+    .classroom-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .classroom-bg::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 72%;
+      height: 10px;
+      background: var(--classroom-trim);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .bg-cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(100, 170, 220, 0.15), inset 0 -6px 10px rgba(210, 235, 255, 0.8);
+      animation: driftCloud 45s linear infinite;
+    }
+    @keyframes driftCloud {
+      0% { transform: translateX(-15vw); }
+      100% { transform: translateX(115vw); }
+    }
+
+    /* 3D Cartoon Tactile Button System */
+    .btn-3d {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 12px 24px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #fff;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s;
+      text-shadow: 0 2px 2px rgba(0,0,0,0.25);
+    }
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.03);
+      filter: brightness(1.05);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px) scale(0.98);
+    }
+    .btn-3d:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #ff7675 0%, #ff4757 100%);
+      box-shadow: 0 6px 0 #b32432, 0 12px 20px rgba(255, 71, 87, 0.35), inset 0 3px 6px rgba(255,255,255,0.45);
+    }
+    .btn-primary:active:not(:disabled) {
+      box-shadow: 0 2px 0 #b32432, 0 4px 8px rgba(255, 71, 87, 0.35);
+    }
+
+    .btn-success {
+      background: linear-gradient(180deg, #55efc4 0%, #00b894 100%);
+      box-shadow: 0 6px 0 #007a60, 0 10px 18px rgba(0, 184, 148, 0.3), inset 0 3px 6px rgba(255,255,255,0.45);
+    }
+    .btn-success:active:not(:disabled) {
+      box-shadow: 0 2px 0 #007a60, 0 4px 8px rgba(0, 184, 148, 0.3);
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #74b9ff 0%, #0984e3 100%);
+      box-shadow: 0 5px 0 #06528c, 0 8px 15px rgba(9, 132, 227, 0.25), inset 0 3px 5px rgba(255,255,255,0.45);
+    }
+    .btn-blue:active:not(:disabled) {
+      box-shadow: 0 2px 0 #06528c;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ffeaa7 0%, #fdcb6e 50%, #e17055 100%);
+      color: #4a2500;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+      box-shadow: 0 6px 0 #b85d19, 0 12px 20px rgba(253, 203, 110, 0.4), inset 0 3px 6px rgba(255,255,255,0.7);
+    }
+    .btn-gold:active:not(:disabled) {
+      box-shadow: 0 2px 0 #b85d19;
+    }
+
+    .btn-neutral {
+      background: linear-gradient(180deg, #ffffff 0%, #e6ecf5 100%);
+      color: var(--text-dark);
+      text-shadow: none;
+      box-shadow: 0 4px 0 #b8c4d4, 0 6px 12px rgba(0,0,0,0.1), inset 0 2px 4px #fff;
+    }
+    .btn-neutral:active:not(:disabled) {
+      box-shadow: 0 1px 0 #b8c4d4;
+    }
+
+    /* Screen Container System */
+    .app-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 100vh;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      animation: fadeScaleIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeScaleIn {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* ==========================================================================
+       2. SCREEN 1: ANIMATED WELCOME SCREEN
+       ========================================================================== */
+    .welcome-screen {
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      padding: 10px 0 18px;
+      gap: 12px;
+    }
+
+    .top-utility-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .udl-pill-badge {
+      background: rgba(255,255,255,0.9);
+      border-radius: var(--radius-pill);
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #0984e3;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 3D Cartoon Title */
+    .game-title-wrap {
+      position: relative;
+      margin-top: 4px;
+    }
+    .game-title {
+      font-size: clamp(2.1rem, 4.8vw, 4rem);
+      font-weight: 900;
+      letter-spacing: 1px;
+      line-height: 1.08;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ff9f43 0%, #ee5253 50%, #c23616 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 5px 0 #ffffff) drop-shadow(0 9px 0 #2c3e50) drop-shadow(0 15px 20px rgba(0,0,0,0.2));
+      animation: titleBounce 3s ease-in-out infinite;
+    }
+    .game-subtitle {
+      margin-top: 8px;
+      display: inline-block;
+      background: #fff;
+      padding: 6px 20px;
+      border-radius: var(--radius-pill);
+      font-size: clamp(0.95rem, 1.6vw, 1.25rem);
+      font-weight: 800;
+      color: #2c3e50;
+      box-shadow: 0 5px 0 #cbd5e1, 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    @keyframes titleBounce {
+      0%, 100% { transform: translateY(0) rotate(-0.5deg); }
+      50% { transform: translateY(-6px) rotate(0.5deg); }
+    }
+
+    /* Welcome 3D Illustration Stage */
+    .welcome-stage {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      min-height: 220px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 24px;
+      padding: 15px 10px 5px;
+    }
+
+    .floating-word-card {
+      position: absolute;
+      background: #fff;
+      border-radius: 16px;
+      padding: 8px 16px;
+      font-weight: 900;
+      font-size: 1rem;
+      box-shadow: 0 6px 0 #dce4ec, 0 12px 24px rgba(0,0,0,0.14);
+      border: 3px solid #fff;
+      animation: floatCard 3.6s ease-in-out infinite;
+      z-index: 2;
+    }
+    .fw-1 { top: 4px; left: 8%; color: #2980b9; border-color: #74b9ff; animation-delay: 0s; }
+    .fw-2 { top: 0px; right: 10%; color: #27ae60; border-color: #55efc4; animation-delay: 0.9s; }
+    .fw-3 { top: 68px; left: 3%; color: #8e44ad; border-color: #a29bfe; animation-delay: 1.7s; }
+    .fw-4 { top: 72px; right: 4%; color: #e67e22; border-color: #ffeaa7; animation-delay: 2.4s; }
+
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-12px) rotate(4deg); }
+    }
+
+    .cartoon-character-svg {
+      width: clamp(110px, 14vw, 155px);
+      height: auto;
+      filter: drop-shadow(0 10px 12px rgba(0,0,0,0.18));
+      animation: characterBob 2.6s ease-in-out infinite;
+    }
+    .cartoon-character-svg.char-2 {
+      animation-delay: 0.6s;
+    }
+    @keyframes characterBob {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-8px) scaleY(1.03); }
+    }
+
+    /* Setup Control Panel on Welcome Screen */
+    .setup-panel {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-radius: var(--radius-lg);
+      padding: 18px 26px;
+      width: 100%;
+      max-width: 820px;
+      box-shadow: 0 10px 0 #cbd5e1, 0 20px 35px rgba(0,0,0,0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .setup-options-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .option-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .option-group label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+    .pill-selector {
+      display: flex;
+      background: #edf2f7;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      gap: 4px;
+    }
+    .pill-choice {
+      border: none;
+      background: transparent;
+      padding: 7px 15px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pill-choice.selected {
+      background: #0984e3;
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(9, 132, 227, 0.35);
+    }
+
+    .start-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 4px;
+    }
+    .btn-start-giant {
+      font-size: 1.35rem;
+      padding: 15px 38px;
+    }
+
+    /* ==========================================================================
+       3. SCREEN 2: MAIN GAMEPLAY SCREEN (16:9 CLASSROOM READY)
+       ========================================================================== */
+    .gameplay-screen {
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* 3A. Live 4-Team Scoreboard */
+    .scoreboard-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      width: 100%;
+    }
+
+    .team-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s;
+      border: 4px solid transparent;
+    }
+    .team-card:hover {
+      transform: translateY(-2px);
+    }
+    .team-card.active-turn {
+      transform: translateY(-4px) scale(1.03);
+      z-index: 3;
+    }
+    .team-card.active-turn::after {
+      content: 'ACTIVE TURN';
+      position: absolute;
+      top: -11px;
+      right: 12px;
+      background: #2c3e50;
+      color: #ffd32a;
+      font-size: 0.65rem;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.6px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    }
+
+    .team-red { border-color: var(--team-red); background: linear-gradient(135deg, #fff 60%, var(--team-red-light) 100%); box-shadow: 0 6px 0 var(--team-red-dark), 0 10px 18px rgba(0,0,0,0.1); }
+    .team-blue { border-color: var(--team-blue); background: linear-gradient(135deg, #fff 60%, var(--team-blue-light) 100%); box-shadow: 0 6px 0 var(--team-blue-dark), 0 10px 18px rgba(0,0,0,0.1); }
+    .team-green { border-color: var(--team-green); background: linear-gradient(135deg, #fff 60%, var(--team-green-light) 100%); box-shadow: 0 6px 0 var(--team-green-dark), 0 10px 18px rgba(0,0,0,0.1); }
+    .team-yellow { border-color: var(--team-yellow); background: linear-gradient(135deg, #fff 60%, var(--team-yellow-light) 100%); box-shadow: 0 6px 0 var(--team-yellow-dark), 0 10px 18px rgba(0,0,0,0.1); }
+
+    .team-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .team-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: #fff;
+      font-weight: 900;
+      box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2);
+    }
+    .team-red .team-avatar { background: var(--team-red); }
+    .team-blue .team-avatar { background: var(--team-blue); }
+    .team-green .team-avatar { background: var(--team-green); }
+    .team-yellow .team-avatar { background: var(--team-yellow); }
+
+    .team-name {
+      font-weight: 900;
+      font-size: 1.05rem;
+      line-height: 1.1;
+    }
+    .team-stickers {
+      font-size: 0.82rem;
+      margin-top: 2px;
+      min-height: 18px;
+    }
+
+    .team-score-badge {
+      background: #2c3e50;
+      color: #fff;
+      min-width: 48px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      padding: 0 8px;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.2);
+    }
+    .team-score-num {
+      font-size: 1.35rem;
+      line-height: 1;
+      color: #ffd32a;
+    }
+    .team-score-lbl {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    /* 3B. Classroom Control + Team Roles Strip */
+    .roles-and-steps-bar {
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 18px;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 5px 0 #cbd5e1, 0 8px 16px rgba(0,0,0,0.08);
+    }
+
+    .roles-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .roles-label {
+      font-weight: 900;
+      font-size: 0.85rem;
+      color: var(--text-dark);
+      margin-right: 2px;
+    }
+    .role-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .role-chip.active-role {
+      background: #fff3cd;
+      border-color: #f39c12;
+      color: #7d4e00;
+      transform: scale(1.04);
+      box-shadow: 0 3px 8px rgba(243, 156, 18, 0.25);
+    }
+
+    .game-controls-cluster {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .progress-pill {
+      background: #e2e8f0;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #334155;
+    }
+    .btn-sm {
+      padding: 7px 14px;
+      font-size: 0.85rem;
+    }
+
+    /* 3C. Center Word Card Arena */
+    .arena-section {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 6px 0;
+      min-height: 235px;
+      position: relative;
+    }
+
+    /* Step Guide Card on Left */
+    .step-guide-panel {
+      background: rgba(255,255,255,0.92);
+      border-radius: 20px;
+      padding: 14px 16px;
+      width: 240px;
+      box-shadow: 0 6px 0 #cbd5e1, 0 12px 24px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .step-guide-title {
+      font-size: 0.85rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #0984e3;
+      letter-spacing: 0.5px;
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: #f8fafc;
+      transition: all 0.2s;
+    }
+    .step-item.current {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 900;
+      box-shadow: inset 0 0 0 2px #38bdf8;
+    }
+    .step-item.done {
+      background: #dcfce7;
+      color: #15803d;
+      text-decoration: line-through;
+      opacity: 0.8;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: currentColor;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+    .step-item.current .step-num { background: #0284c7; color: #fff; }
+    .step-item.done .step-num { background: #16a34a; color: #fff; }
+    .step-item:not(.current):not(.done) .step-num { background: #94a3b8; color: #fff; }
+
+    /* Draggable 3D Adjective Card */
+    .card-dock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 310px;
+      min-height: 220px;
+      position: relative;
+    }
+
+    .adjective-card {
+      width: 310px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border-radius: 26px;
+      border: 5px solid #ffd32a;
+      padding: 16px 20px;
+      box-shadow: 0 10px 0 #e1b12c, 0 20px 35px rgba(0,0,0,0.18), inset 0 4px 10px #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      cursor: grab;
+      touch-action: none;
+      position: relative;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s, border-color 0.2s;
+      z-index: 10;
+    }
+    .adjective-card:hover {
+      transform: translateY(-4px) scale(1.02);
+    }
+    .adjective-card.selected-for-tap {
+      border-color: #ff4757;
+      box-shadow: 0 0 0 6px rgba(255, 71, 87, 0.3), 0 10px 0 #c0392b, 0 20px 35px rgba(0,0,0,0.22);
+      animation: pulseCard 1.4s infinite;
+    }
+    @keyframes pulseCard {
+      0%, 100% { transform: scale(1.02); }
+      50% { transform: scale(1.05); }
+    }
+    .adjective-card.dragging {
+      cursor: grabbing;
+      opacity: 0.92;
+      transform: scale(1.08) rotate(3deg);
+      z-index: 999;
+      box-shadow: 0 22px 40px rgba(0,0,0,0.3);
+      transition: none;
+    }
+
+    .card-top-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .diff-badge {
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .diff-badge.medium { background: #fef3c7; color: #b45309; }
+    .diff-badge.hard { background: #fee2e2; color: #b91c1c; }
+
+    .speak-btn {
+      border: none;
+      background: #edf2f7;
+      color: #2c3e50;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .speak-btn:hover { background: #dbeafe; transform: scale(1.06); }
+
+    .card-visual-emoji {
+      font-size: 3.1rem;
+      line-height: 1;
+      filter: drop-shadow(0 5px 6px rgba(0,0,0,0.15));
+      margin: 2px 0;
+    }
+
+    .card-word {
+      font-size: 2.15rem;
+      font-weight: 900;
+      color: #1e293b;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+    }
+
+    .card-hint-box {
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #475569;
+      width: 100%;
+    }
+    .card-drag-instruction {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #0984e3;
+    }
+
+    /* Quick UDL Helper Panel on Right */
+    .udl-helper-panel {
+      background: rgba(255,255,255,0.92);
+      border-radius: 20px;
+      padding: 14px 16px;
+      width: 240px;
+      box-shadow: 0 6px 0 #cbd5e1, 0 12px 24px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .udl-clue-row {
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.3;
+      padding: 6px 9px;
+      border-radius: 10px;
+    }
+    .clue-q { background: #e0f2fe; color: #075985; }
+    .clue-qn { background: #dcfce7; color: #166534; }
+    .clue-n { background: #f3e8ff; color: #6b21a8; }
+
+    /* 3D. Three Interactive 3D Woven Baskets */
+    .baskets-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      width: 100%;
+      padding-bottom: 4px;
+    }
+
+    .basket-zone {
+      position: relative;
+      border-radius: 24px 24px 36px 36px;
+      padding: 14px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s, filter 0.2s;
+      min-height: 175px;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* 3D Basket Rim & Woven Texture */
+    .basket-zone::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 18px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.28);
+      box-shadow: inset 0 -3px 5px rgba(0,0,0,0.2);
+    }
+    .basket-weave-overlay {
+      position: absolute;
+      inset: 18px 0 0 0;
+      background-image:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.08) 10px, transparent 10px, transparent 20px),
+        repeating-linear-gradient(-45deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 10px, transparent 10px, transparent 20px);
+      pointer-events: none;
+    }
+
+    .basket-quality {
+      background: linear-gradient(180deg, var(--basket-quality-top) 0%, var(--basket-quality) 100%);
+      box-shadow: 0 10px 0 var(--basket-quality-shadow), 0 18px 28px rgba(41, 128, 185, 0.35), inset 0 -8px 16px rgba(0,0,0,0.2);
+    }
+    .basket-quantity {
+      background: linear-gradient(180deg, var(--basket-quantity-top) 0%, var(--basket-quantity) 100%);
+      box-shadow: 0 10px 0 var(--basket-quantity-shadow), 0 18px 28px rgba(39, 174, 96, 0.35), inset 0 -8px 16px rgba(0,0,0,0.2);
+    }
+    .basket-number {
+      background: linear-gradient(180deg, var(--basket-number-top) 0%, var(--basket-number) 100%);
+      box-shadow: 0 10px 0 var(--basket-number-shadow), 0 18px 28px rgba(142, 68, 173, 0.35), inset 0 -8px 16px rgba(0,0,0,0.2);
+    }
+
+    .basket-zone:hover, .basket-zone.drag-over {
+      transform: translateY(-8px) scale(1.04);
+      filter: brightness(1.08);
+    }
+    .basket-zone.drag-over {
+      box-shadow: 0 0 0 6px #ffd32a, 0 16px 35px rgba(0,0,0,0.35);
+    }
+
+    .basket-header {
+      position: relative;
+      z-index: 2;
+      margin-top: 8px;
+    }
+    .basket-title {
+      font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      text-shadow: 0 2px 3px rgba(0,0,0,0.3);
+      letter-spacing: 0.5px;
+    }
+    .basket-question {
+      display: inline-block;
+      margin-top: 4px;
+      background: rgba(0,0,0,0.22);
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    .basket-examples {
+      position: relative;
+      z-index: 2;
+      font-size: 0.78rem;
+      opacity: 0.92;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .basket-collected-chips {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 8px;
+      max-height: 48px;
+      overflow: hidden;
+    }
+    .mini-word-chip {
+      background: rgba(255,255,255,0.92);
+      color: #1e293b;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      animation: popChip 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popChip {
+      from { transform: scale(0); }
+      to { transform: scale(1); }
+    }
+
+    /* ==========================================================================
+       4. FEEDBACK & SENTENCE BONUS MODAL OVERLAY
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeInFast 0.22s ease;
+    }
+    @keyframes fadeInFast {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 28px;
+      max-width: 560px;
+      width: 100%;
+      padding: 24px 28px;
+      text-align: center;
+      box-shadow: 0 12px 0 #cbd5e1, 0 25px 50px rgba(0,0,0,0.3);
+      position: relative;
+      animation: modalPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes modalPop {
+      from { transform: scale(0.85) translateY(20px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .modal-stars-row {
+      font-size: 2.5rem;
+      margin-bottom: 6px;
+      animation: starSpin 0.8s ease;
+    }
+    @keyframes starSpin {
+      0% { transform: scale(0.4) rotate(-25deg); }
+      70% { transform: scale(1.15) rotate(8deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    .modal-title {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: #16a34a;
+      margin-bottom: 6px;
+    }
+    .modal-title.wrong {
+      color: #e11d48;
+    }
+
+    .modal-desc {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .sentence-challenge-box {
+      background: #fffbeb;
+      border: 3px dashed #f59e0b;
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    .sentence-challenge-header {
+      font-weight: 900;
+      color: #b45309;
+      font-size: 1rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sentence-input {
+      width: 100%;
+      border: 2px solid #fcd34d;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-top: 8px;
+      outline: none;
+    }
+    .sentence-input:focus {
+      border-color: #f59e0b;
+    }
+    .example-sentence-reveal {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 6px 10px;
+      border-radius: 10px;
+      display: none;
+    }
+    .example-sentence-reveal.visible {
+      display: block;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* ==========================================================================
+       5. SCREEN 3: FINAL VICTORY & UDL CELEBRATION SCREEN
+       ========================================================================== */
+    .victory-screen {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      padding: 12px 0;
+    }
+
+    .trophy-animation-wrap {
+      animation: trophyFloat 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 12px 20px rgba(245, 158, 11, 0.4));
+    }
+    @keyframes trophyFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.05); }
+    }
+
+    .winner-headline {
+      font-size: clamp(1.9rem, 4vw, 3.2rem);
+      font-weight: 900;
+      color: #d97706;
+      text-shadow: 0 3px 0 #fff, 0 6px 12px rgba(0,0,0,0.15);
+    }
+
+    .champion-banner {
+      background: linear-gradient(90deg, #ff4757, #ffa502, #2ed573, #1e90ff, #a55eea);
+      color: #fff;
+      font-size: clamp(1.1rem, 2.2vw, 1.65rem);
+      font-weight: 900;
+      padding: 10px 30px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18), inset 0 2px 4px rgba(255,255,255,0.4);
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      letter-spacing: 0.5px;
+    }
+
+    .final-podium-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      width: 100%;
+      max-width: 1050px;
+      margin: 6px 0;
+    }
+
+    .podium-card {
+      background: #fff;
+      border-radius: 22px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 0 #cbd5e1, 0 14px 25px rgba(0,0,0,0.12);
+      border: 4px solid #e2e8f0;
+      position: relative;
+    }
+    .podium-card.champion-card {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      transform: scale(1.05);
+      box-shadow: 0 10px 0 #d97706, 0 20px 35px rgba(245, 158, 11, 0.3);
+    }
+
+    .effort-sticker-badge {
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      color: #166534;
+      font-size: 0.82rem;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    /* Floating Celebration Confetti & Stars Layer */
+    .fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+      overflow: hidden;
+    }
+    .fx-particle {
+      position: absolute;
+      font-size: 1.8rem;
+      animation: flyParticle 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes flyParticle {
+      0% { transform: translate(0, 0) scale(0.4) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(360deg); opacity: 0; }
+    }
+
+    /* ==========================================================================
+       6. RESPONSIVE ADAPTATIONS (TABLET & MOBILE)
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .step-guide-panel, .udl-helper-panel {
+        display: none;
+      }
+      .scoreboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .final-podium-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .baskets-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .basket-zone {
+        min-height: 115px;
+        flex-direction: row;
+        text-align: left;
+        padding: 12px 16px;
+      }
+      .adjective-card {
+        width: 270px;
+        padding: 12px 14px;
+      }
+      .card-word {
+        font-size: 1.75rem;
+      }
+      .final-podium-grid {
+        grid-template-columns: 1fr;
+      }
+      .podium-card.champion-card {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Decorative Classroom Sky & Floor -->
+  <div class="classroom-bg">
+    <div class="bg-cloud" style="width:160px;height:52px;top:6%;left:5%;"></div>
+    <div class="bg-cloud" style="width:210px;height:64px;top:14%;left:55%;animation-delay:-18s;"></div>
+  </div>
+
+  <!-- Particle Effects Layer -->
+  <div id="fxLayer" class="fx-layer"></div>
+
+  <div class="app-container">
+
+    <!-- ======================================================================
+         SCREEN 1: WELCOME SCREEN
+         ====================================================================== -->
+    <section id="welcomeScreen" class="screen welcome-screen active">
+      <div class="top-utility-bar">
+        <span class="udl-pill-badge">🌈 UDL Classroom Edition • Grades 2–6</span>
+        <button id="welcomeSoundBtn" class="btn-3d btn-neutral btn-sm" onclick="toggleSound()">🔊 Sound: ON</button>
+      </div>
+
+      <div class="game-title-wrap">
+        <h1 class="game-title">Adjective Basket Challenge</h1>
+        <div class="game-subtitle">Quality • Quantity • Number — Team Sorting Adventure!</div>
+      </div>
+
+      <!-- 3D Cartoon Classroom Stage with Floating Cards, Students & Baskets -->
+      <div class="welcome-stage">
+        <div class="floating-word-card fw-1">✨ Beautiful (Quality)</div>
+        <div class="floating-word-card fw-2">💧 Enough (Quantity)</div>
+        <div class="floating-word-card fw-3">🔢 Three (Number)</div>
+        <div class="floating-word-card fw-4">🦁 Brave (Quality)</div>
+
+        <!-- 3D Cartoon Student Left (SVG) -->
+        <svg class="cartoon-character-svg" viewBox="0 0 180 210" aria-label="Cartoon Student">
+          <defs>
+            <radialGradient id="skin1" cx="40%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#ffd5b8"/>
+              <stop offset="100%" stop-color="#e59866"/>
+            </radialGradient>
+            <linearGradient id="shirt1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff6b81"/>
+              <stop offset="100%" stop-color="#c0392b"/>
+            </linearGradient>
+          </defs>
+          <!-- Body -->
+          <rect x="48" y="118" width="84" height="75" rx="34" fill="url(#shirt1)"/>
+          <circle cx="90" cy="148" r="14" fill="#ffd32a"/>
+          <!-- Raised Waving Arm -->
+          <path d="M48 135 Q18 105 28 75" stroke="#ff6b81" stroke-width="20" stroke-linecap="round" fill="none"/>
+          <circle cx="28" cy="72" r="12" fill="url(#skin1)"/>
+          <!-- Right Arm -->
+          <path d="M132 135 Q155 155 148 175" stroke="#ff6b81" stroke-width="20" stroke-linecap="round" fill="none"/>
+          <!-- Head -->
+          <circle cx="90" cy="74" r="46" fill="url(#skin1)"/>
+          <!-- Hair -->
+          <path d="M44 68 C42 22, 138 22, 136 68 C124 44, 56 44, 44 68 Z" fill="#2c3e50"/>
+          <circle cx="90" cy="26" r="16" fill="#2c3e50"/>
+          <!-- Eyes & Smile -->
+          <circle cx="74" cy="74" r="6" fill="#1e293b"/>
+          <circle cx="106" cy="74" r="6" fill="#1e293b"/>
+          <circle cx="76" cy="72" r="2" fill="#fff"/>
+          <circle cx="108" cy="72" r="2" fill="#fff"/>
+          <path d="M74 92 Q90 108 106 92" stroke="#1e293b" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <circle cx="62" cy="85" r="6" fill="#ff7675" opacity="0.5"/>
+          <circle cx="118" cy="85" r="6" fill="#ff7675" opacity="0.5"/>
+        </svg>
+
+        <!-- Trio of 3D Mini Baskets Centerpiece -->
+        <svg width="240" height="145" viewBox="0 0 260 155" aria-label="Three Colorful Baskets">
+          <defs>
+            <linearGradient id="bBlue" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#54a0ff"/><stop offset="100%" stop-color="#1e6091"/>
+            </linearGradient>
+            <linearGradient id="bGreen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2ed573"/><stop offset="100%" stop-color="#146336"/>
+            </linearGradient>
+            <linearGradient id="bPurple" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a55eea"/><stop offset="100%" stop-color="#522366"/>
+            </linearGradient>
+          </defs>
+          <!-- Blue Basket -->
+          <path d="M12 65 L78 65 L70 138 Q45 146 20 138 Z" fill="url(#bBlue)"/>
+          <rect x="8" y="56" width="74" height="14" rx="7" fill="#74b9ff"/>
+          <text x="45" y="106" text-anchor="middle" fill="#fff" font-weight="900" font-size="12">QUALITY</text>
+          <!-- Green Basket -->
+          <path d="M95 52 L165 52 L156 138 Q130 148 104 138 Z" fill="url(#bGreen)"/>
+          <rect x="90" y="42" width="80" height="15" rx="7" fill="#55efc4"/>
+          <text x="130" y="98" text-anchor="middle" fill="#fff" font-weight="900" font-size="12">QUANTITY</text>
+          <!-- Purple Basket -->
+          <path d="M182 65 L248 65 L240 138 Q215 146 190 138 Z" fill="url(#bPurple)"/>
+          <rect x="178" y="56" width="74" height="14" rx="7" fill="#d6a2e8"/>
+          <text x="215" y="106" text-anchor="middle" fill="#fff" font-weight="900" font-size="12">NUMBER</text>
+        </svg>
+
+        <!-- 3D Cartoon Student Right (SVG) -->
+        <svg class="cartoon-character-svg char-2" viewBox="0 0 180 210" aria-label="Cartoon Student">
+          <defs>
+            <radialGradient id="skin2" cx="40%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#a5694f"/>
+              <stop offset="100%" stop-color="#6e3f2b"/>
+            </radialGradient>
+            <linearGradient id="shirt2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e90ff"/>
+              <stop offset="100%" stop-color="#1565c0"/>
+            </linearGradient>
+          </defs>
+          <!-- Body -->
+          <rect x="48" y="118" width="84" height="75" rx="34" fill="url(#shirt2)"/>
+          <polygon points="90,132 95,144 108,144 98,152 102,164 90,156 78,164 82,152 72,144 85,144" fill="#ffd32a"/>
+          <!-- Left Arm -->
+          <path d="M48 135 Q25 155 32 175" stroke="#1e90ff" stroke-width="20" stroke-linecap="round" fill="none"/>
+          <!-- Raised Cheering Arm -->
+          <path d="M132 135 Q162 105 152 75" stroke="#1e90ff" stroke-width="20" stroke-linecap="round" fill="none"/>
+          <circle cx="152" cy="72" r="12" fill="url(#skin2)"/>
+          <!-- Head -->
+          <circle cx="90" cy="74" r="46" fill="url(#skin2)"/>
+          <!-- Curly Hair -->
+          <circle cx="52" cy="54" r="16" fill="#1e272e"/>
+          <circle cx="72" cy="36" r="18" fill="#1e272e"/>
+          <circle cx="96" cy="34" r="18" fill="#1e272e"/>
+          <circle cx="122" cy="48" r="16" fill="#1e272e"/>
+          <!-- Glasses & Smile -->
+          <circle cx="73" cy="74" r="12" stroke="#ffd32a" stroke-width="4" fill="rgba(255,255,255,0.2)"/>
+          <circle cx="107" cy="74" r="12" stroke="#ffd32a" stroke-width="4" fill="rgba(255,255,255,0.2)"/>
+          <line x1="85" y1="74" x2="95" y2="74" stroke="#ffd32a" stroke-width="4"/>
+          <circle cx="73" cy="74" r="5" fill="#1e293b"/>
+          <circle cx="107" cy="74" r="5" fill="#1e293b"/>
+          <path d="M74 94 Q90 110 106 94" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>
+        </svg>
+      </div>
+
+      <!-- Classroom Settings & Start Panel -->
+      <div class="setup-panel">
+        <div class="setup-options-row">
+          <div class="option-group">
+            <label>🎯 Difficulty Level</label>
+            <div class="pill-selector" id="difficultySelector">
+              <button class="pill-choice selected" data-val="all" onclick="selectOption('difficulty', 'all', this)">All Levels</button>
+              <button class="pill-choice" data-val="easy" onclick="selectOption('difficulty', 'easy', this)">Easy</button>
+              <button class="pill-choice" data-val="medium" onclick="selectOption('difficulty', 'medium', this)">Medium</button>
+              <button class="pill-choice" data-val="hard" onclick="selectOption('difficulty', 'hard', this)">Challenge</button>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <label>🃏 Cards Per Game</label>
+            <div class="pill-selector" id="roundLengthSelector">
+              <button class="pill-choice" data-val="12" onclick="selectOption('roundLength', 12, this)">12 Cards</button>
+              <button class="pill-choice selected" data-val="20" onclick="selectOption('roundLength', 20, this)">20 Cards</button>
+              <button class="pill-choice" data-val="36" onclick="selectOption('roundLength', 36, this)">All 36 Cards</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="start-actions">
+          <button class="btn-3d btn-primary btn-start-giant" onclick="startNewGame()">🚀 START GAME</button>
+          <button id="resumeSavedBtn" class="btn-3d btn-success" style="display:none;" onclick="resumeSavedGame()">▶️ Resume Saved Classroom Game</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 2: MAIN GAMEPLAY SCREEN
+         ====================================================================== -->
+    <section id="gameplayScreen" class="screen gameplay-screen">
+
+      <!-- 4-Team Live Scoreboard -->
+      <div class="scoreboard-grid" id="scoreboardGrid">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Team Roles & Classroom Utility Strip -->
+      <div class="roles-and-steps-bar">
+        <div class="roles-cluster">
+          <span class="roles-label">🎭 Team Roles:</span>
+          <button class="role-chip active-role" data-role="0" onclick="setActiveRole(0)">🃏 1. Picker</button>
+          <button class="role-chip" data-role="1" onclick="setActiveRole(1)">📢 2. Reader</button>
+          <button class="role-chip" data-role="2" onclick="setActiveRole(2)">🧺 3. Sorter</button>
+          <button class="role-chip" data-role="3" onclick="setActiveRole(3)">💬 4. Speaker</button>
+          <button class="btn-3d btn-blue btn-sm" onclick="rotateRole()" title="Rotate Student Roles">🔄 Rotate</button>
+        </div>
+
+        <div class="game-controls-cluster">
+          <span class="progress-pill" id="cardProgressText">Card 1 / 20</span>
+          <button class="btn-3d btn-neutral btn-sm" id="hintToggleBtn" onclick="toggleVisualHints()">💡 Hints: ON</button>
+          <button class="btn-3d btn-neutral btn-sm" id="gameSoundBtn" onclick="toggleSound()">🔊</button>
+          <button class="btn-3d btn-gold btn-sm" onclick="finishGameEarly()" title="Finish & Celebrate">🏆 Finish</button>
+          <button class="btn-3d btn-neutral btn-sm" onclick="confirmResetGame()" title="Reset Scores & Game">↺ Reset</button>
+        </div>
+      </div>
+
+      <!-- Center Arena: Step Guide | Draggable Word Card | UDL Quick Reference -->
+      <div class="arena-section">
+
+        <!-- Left: Kid-Friendly Step Tracker -->
+        <aside class="step-guide-panel" aria-label="Turn Steps">
+          <div class="step-guide-title">📋 Turn Checklist</div>
+          <div class="step-item done" id="step1"><span class="step-num">1</span> Pick a Word Card</div>
+          <div class="step-item current" id="step2"><span class="step-num">2</span> Read Word Aloud</div>
+          <div class="step-item" id="step3"><span class="step-num">3</span> Drop in Right Basket</div>
+          <div class="step-item" id="step4"><span class="step-num">4</span> Say a Sentence (+1⭐)</div>
+        </aside>
+
+        <!-- Center: Interactive 3D Adjective Word Card -->
+        <div class="card-dock">
+          <div id="activeWordCard" class="adjective-card" role="button" tabindex="0" aria-label="Adjective Word Card">
+            <div class="card-top-meta">
+              <span id="cardDiffBadge" class="diff-badge">Easy</span>
+              <button class="speak-btn" onclick="speakCurrentWord(event)" title="Listen to Word">🔊 Listen</button>
+            </div>
+            <div id="cardEmoji" class="card-visual-emoji">🌸</div>
+            <div id="cardWordText" class="card-word">Beautiful</div>
+            <div id="cardHintBox" class="card-hint-box">Hint: Tells what kind of flower or painting it is.</div>
+            <div class="card-drag-instruction">👆 Drag to a basket OR tap card then tap basket!</div>
+          </div>
+
+          <div style="margin-top: 10px; display:flex; gap:10px;">
+            <button class="btn-3d btn-neutral btn-sm" onclick="pickRandomCard()">🎲 Pick Different Card</button>
+            <button class="btn-3d btn-blue btn-sm" onclick="nextTurnAndCard()">⏭️ Next Card</button>
+          </div>
+        </div>
+
+        <!-- Right: UDL Quick Reference Key -->
+        <aside class="udl-helper-panel" aria-label="Adjective Quick Guide">
+          <div class="step-guide-title">🧠 Quick Clue Guide</div>
+          <div class="udl-clue-row clue-q">🔵 <strong>Quality:</strong> What kind? (Color, shape, feeling, trait)</div>
+          <div class="udl-clue-row clue-qn">🟢 <strong>Quantity:</strong> How much? (Cannot be counted: water, time, food)</div>
+          <div class="udl-clue-row clue-n">🟣 <strong>Number:</strong> How many or order? (Can be counted: 1, 2, many, first)</div>
+        </aside>
+
+      </div>
+
+      <!-- Bottom: Three 3D Interactive Baskets -->
+      <div class="baskets-row">
+        <!-- BLUE BASKET: QUALITY -->
+        <div class="basket-zone basket-quality" data-category="quality" onclick="handleBasketTap('quality')">
+          <div class="basket-weave-overlay"></div>
+          <div class="basket-header">
+            <div class="basket-title">🔵 Blue Basket • Quality</div>
+            <div class="basket-question">Describes "What Kind?"</div>
+            <div class="basket-examples">e.g., Beautiful, Honest, Clever, Tall, Brave</div>
+          </div>
+          <div class="basket-collected-chips" id="collected-quality"></div>
+        </div>
+
+        <!-- GREEN BASKET: QUANTITY -->
+        <div class="basket-zone basket-quantity" data-category="quantity" onclick="handleBasketTap('quantity')">
+          <div class="basket-weave-overlay"></div>
+          <div class="basket-header">
+            <div class="basket-title">🟢 Green Basket • Quantity</div>
+            <div class="basket-question">Tells "How Much?" (Uncountable)</div>
+            <div class="basket-examples">e.g., Some, Much, Little, Enough, Sufficient</div>
+          </div>
+          <div class="basket-collected-chips" id="collected-quantity"></div>
+        </div>
+
+        <!-- PURPLE BASKET: NUMBER -->
+        <div class="basket-zone basket-number" data-category="number" onclick="handleBasketTap('number')">
+          <div class="basket-weave-overlay"></div>
+          <div class="basket-header">
+            <div class="basket-title">🟣 Purple Basket • Number</div>
+            <div class="basket-question">Tells "How Many / Order?"</div>
+            <div class="basket-examples">e.g., One, Two, Many, Several, First</div>
+          </div>
+          <div class="basket-collected-chips" id="collected-number"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 3: FINAL VICTORY & UDL CELEBRATION SCREEN
+         ====================================================================== -->
+    <section id="victoryScreen" class="screen victory-screen">
+      <div class="trophy-animation-wrap">
+        <!-- 3D Golden Trophy SVG -->
+        <svg width="130" height="130" viewBox="0 0 160 160" aria-label="Golden Trophy">
+          <defs>
+            <linearGradient id="goldTrophy" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff200"/>
+              <stop offset="50%" stop-color="#ffa502"/>
+              <stop offset="100%" stop-color="#cc8000"/>
+            </linearGradient>
+          </defs>
+          <!-- Handles -->
+          <path d="M42 42 C14 42, 14 86, 48 86" stroke="url(#goldTrophy)" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <path d="M118 42 C146 42, 146 86, 112 86" stroke="url(#goldTrophy)" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <!-- Cup -->
+          <path d="M40 28 L120 28 L110 86 Q80 108 50 86 Z" fill="url(#goldTrophy)"/>
+          <!-- Stem & Base -->
+          <rect x="70" y="96" width="20" height="28" fill="url(#goldTrophy)"/>
+          <rect x="46" y="122" width="68" height="16" rx="8" fill="#2c3e50"/>
+          <rect x="54" y="126" width="52" height="6" rx="3" fill="#ffd32a"/>
+          <!-- Star on Trophy -->
+          <polygon points="80,42 86,55 100,57 90,67 92,81 80,74 68,81 70,67 60,57 74,55" fill="#fff"/>
+        </svg>
+      </div>
+
+      <h2 class="winner-headline" id="winnerAnnouncement">🏆 Team Red Wins! 🏆</h2>
+      <div class="champion-banner">🌟 Everyone is a Learning Champion! 🌟</div>
+
+      <!-- 4-Team Final Podium & UDL Effort Stickers -->
+      <div class="final-podium-grid" id="finalPodiumGrid">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="start-actions" style="margin-top:8px;">
+        <button class="btn-3d btn-primary btn-start-giant" onclick="resetAndGoHome()">🔄 Play Again</button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ========================================================================
+       MODAL: INSTANT FEEDBACK & SENTENCE BONUS CHALLENGE
+       ======================================================================== -->
+  <div id="feedbackModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-stars-row" id="modalStars">⭐⭐⭐</div>
+      <h3 class="modal-title" id="modalTitle">Awesome Sorting! +1 Point!</h3>
+      <p class="modal-desc" id="modalDesc">Great job! "Beautiful" is an Adjective of Quality.</p>
+
+      <!-- Sentence Challenge Section (shown on correct sort) -->
+      <div class="sentence-challenge-box" id="sentenceChallengeBox">
+        <div class="sentence-challenge-header">
+          <span>💬 Step 4: Speaker's Sentence Challenge</span>
+          <button class="btn-3d btn-neutral btn-sm" style="padding:4px 10px;font-size:0.75rem;" onclick="toggleExampleSentence()">👀 Example</button>
+        </div>
+        <p style="font-size:0.88rem;font-weight:700;color:#78350f;">
+          Make one meaningful sentence using <strong id="sentenceTargetWord" style="color:#b91c1c;text-decoration:underline;">Beautiful</strong>!
+        </p>
+        <input type="text" id="studentSentenceInput" class="sentence-input" placeholder="Optional: Type or say your sentence aloud to the class..." />
+        <div id="exampleSentenceReveal" class="example-sentence-reveal"></div>
+      </div>
+
+      <div class="modal-actions" id="modalActions">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal for Reset (No window.confirm used) -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:420px;">
+      <div style="font-size:2.6rem;margin-bottom:6px;">🔄</div>
+      <h3 class="modal-title" style="color:#1e293b;">Reset Classroom Game?</h3>
+      <p class="modal-desc">This will clear all 4 team scores and start fresh from the Welcome Screen.</p>
+      <div class="modal-actions">
+        <button class="btn-3d btn-primary" onclick="executeFullReset()">Yes, Reset Game</button>
+        <button class="btn-3d btn-neutral" onclick="closeResetModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. ADJECTIVE DATABASE (36 RICH CLASSROOM CARDS: 12 QUALITY, 12 QUANTITY, 12 NUMBER)
+       ========================================================================== */
+    const ADJECTIVE_DECK = [
+      // --- ADJECTIVE OF QUALITY (12 Cards) ---
+      { id: 1, word: "Beautiful", category: "quality", difficulty: "easy", emoji: "🌸", hint: "Describes what kind of flower, sunset, or artwork it is.", example: "She painted a beautiful rainbow in art class." },
+      { id: 2, word: "Honest", category: "quality", difficulty: "easy", emoji: "🤝", hint: "Describes a truthful and trustworthy person.", example: "The honest boy returned the lost wallet." },
+      { id: 3, word: "Clever", category: "quality", difficulty: "easy", emoji: "🦊", hint: "Describes someone smart and quick at solving puzzles.", example: "The clever fox solved the riddle quickly." },
+      { id: 4, word: "Tall", category: "quality", difficulty: "easy", emoji: "🦒", hint: "Describes the height or size of a giraffe or tree.", example: "A tall giraffe ate leaves from the top branch." },
+      { id: 5, word: "Brave", category: "quality", difficulty: "easy", emoji: "🦁", hint: "Describes someone courageous who faces fear.", example: "The brave firefighter rescued the kitten." },
+      { id: 6, word: "Sweet", category: "quality", difficulty: "easy", emoji: "🍓", hint: "Describes a sugary taste or kind personality.", example: "These ripe strawberries taste very sweet." },
+      { id: 7, word: "Shiny", category: "quality", difficulty: "medium", emoji: "💎", hint: "Describes how bright and sparkly something looks.", example: "He found a shiny gold coin on the path." },
+      { id: 8, word: "Gentle", category: "quality", difficulty: "medium", emoji: "🕊️", hint: "Describes a soft, calm, and kind touch or breeze.", example: "A gentle breeze cooled us down after recess." },
+      { id: 9, word: "Delicious", category: "quality", difficulty: "medium", emoji: "🍕", hint: "Describes food that smells and tastes wonderful.", example: "Grandma baked a delicious apple pie." },
+      { id: 10, word: "Fluffy", category: "quality", difficulty: "easy", emoji: "☁️", hint: "Describes something soft, airy, and cozy.", example: "The fluffy white puppy fell asleep on the rug." },
+      { id: 11, word: "Ancient", category: "quality", difficulty: "hard", emoji: "🏛️", hint: "Describes something very old from long ago.", example: "We studied an ancient castle in history class." },
+      { id: 12, word: "Cheerful", category: "quality", difficulty: "medium", emoji: "🌞", hint: "Describes someone happy, bright, and smiling.", example: "Her cheerful smile brightened the whole classroom." },
+
+      // --- ADJECTIVE OF QUANTITY (12 Cards) ---
+      { id: 13, word: "Some", category: "quantity", difficulty: "easy", emoji: "🥛", hint: "Tells an uncounted amount of milk, rice, or water.", example: "Please pour some water into the glass." },
+      { id: 14, word: "Much", category: "quantity", difficulty: "easy", emoji: "⏳", hint: "Tells a large amount of something uncountable like time or energy.", example: "We do not have much time left before the bell." },
+      { id: 15, word: "Little", category: "quantity", difficulty: "easy", emoji: "🍯", hint: "Tells a small amount of honey, sugar, or rain.", example: "There is a little honey left in the jar." },
+      { id: 16, word: "Enough", category: "quantity", difficulty: "easy", emoji: "🍞", hint: "Tells that the amount of food or space is just right.", example: "Do we have enough flour to bake the bread?" },
+      { id: 17, word: "Sufficient", category: "quantity", difficulty: "hard", emoji: "🔋", hint: "Tells that there is an adequate supply or amount needed.", example: "The solar panel stored sufficient power for the night." },
+      { id: 18, word: "Plenty", category: "quantity", difficulty: "medium", emoji: "🧺", hint: "Tells there is a large, abundant amount of something.", example: "There is plenty of sunshine in the garden today." },
+      { id: 19, word: "Whole", category: "quantity", difficulty: "medium", emoji: "🍉", hint: "Tells the complete or entire amount of one thing.", example: "The hungry team ate the whole watermelon!" },
+      { id: 20, word: "Half", category: "quantity", difficulty: "easy", emoji: "🌗", hint: "Tells an equal part of an uncounted whole.", example: "She drank half the juice before practice." },
+      { id: 21, word: "All", category: "quantity", difficulty: "easy", emoji: "🌍", hint: "Tells the total amount of uncountable stuff (like all the sand).", example: "All the snow melted under the warm sun." },
+      { id: 22, word: "Abundant", category: "quantity", difficulty: "hard", emoji: "🌾", hint: "Tells there is a very rich, plentiful supply.", example: "The valley has abundant fresh water from the river." },
+      { id: 23, word: "Scarce", category: "quantity", difficulty: "hard", emoji: "🏜️", hint: "Tells that an amount is very rare or hard to find.", example: "Water is scarce in the dry desert." },
+      { id: 24, word: "Any", category: "quantity", difficulty: "medium", emoji: "🧂", hint: "Asks or tells about an uncounted amount of salt or help.", example: "Is there any sugar left in the bowl?" },
+
+      // --- ADJECTIVE OF NUMBER (12 Cards) ---
+      { id: 25, word: "One", category: "number", difficulty: "easy", emoji: "1️⃣", hint: "Tells the exact count of a single countable item.", example: "There is one red apple on the teacher's desk." },
+      { id: 26, word: "Two", category: "number", difficulty: "easy", emoji: "2️⃣", hint: "Tells the exact count of two countable things.", example: "Two blue birds landed on the windowsill." },
+      { id: 27, word: "Three", category: "number", difficulty: "easy", emoji: "3️⃣", hint: "Tells the exact count of three countable items.", example: "I read three exciting books over the weekend." },
+      { id: 28, word: "Many", category: "number", difficulty: "easy", emoji: "📚", hint: "Tells a large countable number of books or students.", example: "Many students raised their hands to answer." },
+      { id: 29, word: "Several", category: "number", difficulty: "medium", emoji: "🖍️", hint: "Tells more than two countable items, but not too many.", example: "She drew the picture using several colorful crayons." },
+      { id: 30, word: "First", category: "number", difficulty: "easy", emoji: "🥇", hint: "Tells the exact order or position in a race or line.", example: "Maya finished in first place in the relay race." },
+      { id: 31, word: "Second", category: "number", difficulty: "easy", emoji: "🥈", hint: "Tells the position right after first.", example: "Our classroom is on the second floor." },
+      { id: 32, word: "Few", category: "number", difficulty: "medium", emoji: "🍪", hint: "Tells a small countable number of cookies or friends.", example: "Only a few cookies remained on the plate." },
+      { id: 33, word: "Dozen", category: "number", difficulty: "medium", emoji: "🥚", hint: "Tells an exact group of twelve countable items.", example: "Dad bought a dozen eggs from the market." },
+      { id: 34, word: "Fifth", category: "number", difficulty: "medium", emoji: "5️⃣", hint: "Tells the ordinal position number five.", example: "Friday is the fifth school day of the week." },
+      { id: 35, word: "Ten", category: "number", difficulty: "easy", emoji: "🔟", hint: "Tells the exact count of ten countable fingers or toes.", example: "We counted ten bright stars in the night sky." },
+      { id: 36, word: "Countless", category: "number", difficulty: "hard", emoji: "✨", hint: "Tells a number of countable things too large to count.", example: "There are countless grains of sand on the beach." }
+    ];
+
+    const TEAMS_META = [
+      { id: 0, name: "Team Red", className: "team-red", mascot: "🦊", sticker: "🌟 Super Sorter" },
+      { id: 1, name: "Team Blue", className: "team-blue", mascot: "🐬", sticker: "💬 Creative Speaker" },
+      { id: 2, name: "Team Green", className: "team-green", mascot: "🐢", sticker: "🤝 Teamwork Star" },
+      { id: 3, name: "Team Yellow", className: "team-yellow", mascot: "🦁", sticker: "🚀 Word Explorer" }
+    ];
+
+    /* ==========================================================================
+       2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+       ========================================================================== */
+    const STORAGE_KEY = "adjective_basket_challenge_v1";
+
+    let gameState = {
+      screen: "welcome", // welcome | gameplay | victory
+      difficulty: "all",
+      roundLength: 20,
+      soundEnabled: true,
+      hintsEnabled: true,
+      teams: [
+        { score: 0, stars: 0 },
+        { score: 0, stars: 0 },
+        { score: 0, stars: 0 },
+        { score: 0, stars: 0 }
+      ],
+      activeTeamIndex: 0,
+      activeRoleIndex: 0, // 0: Picker, 1: Reader, 2: Sorter, 3: Speaker
+      deckQueue: [],
+      currentCard: null,
+      cardsPlayedCount: 0,
+      collectedByCategory: {
+        quality: [],
+        quantity: [],
+        number: []
+      },
+      cardSelectedForTap: false
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+      } catch (e) {
+        console.warn("LocalStorage save failed:", e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.teams) && parsed.teams.length === 4) {
+          gameState = { ...gameState, ...parsed };
+          return true;
+        }
+      } catch (e) {
+        console.warn("LocalStorage load failed:", e);
+      }
+      return false;
+    }
+
+    /* ==========================================================================
+       3. WEB AUDIO API SYNTHESIZED SOUND EFFECTS & SPEECH SYNTHESIS
+       ========================================================================== */
+    let audioCtx = null;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (!gameState.soundEnabled) return;
+      ensureAudioContext();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+
+      if (type === "pop") {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.09);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      } else if (type === "correct") {
+        // Cheerful major arpeggio chime
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.22, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.36);
+        });
+      } else if (type === "bonus") {
+        // Sparkly high fanfare
+        const notes = [659.25, 880, 1174.66, 1318.5];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.2, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.32);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.33);
+        });
+      } else if (type === "wrong") {
+        // Gentle friendly low boing
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.linearRampToValueAtTime(145, now + 0.28);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.31);
+      } else if (type === "victory") {
+        const melody = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        melody.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.13);
+          gain.gain.setValueAtTime(0.24, now + idx * 0.13);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.13 + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.13);
+          osc.stop(now + idx * 0.13 + 0.46);
+        });
+      }
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 0.92;
+      utter.pitch = 1.1;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakCurrentWord(e) {
+      if (e) e.stopPropagation();
+      playSound("pop");
+      if (gameState.currentCard) {
+        speakText(gameState.currentCard.word);
+      }
+    }
+
+    function toggleSound() {
+      gameState.soundEnabled = !gameState.soundEnabled;
+      updateSoundButtons();
+      if (gameState.soundEnabled) playSound("pop");
+      saveState();
+    }
+
+    function updateSoundButtons() {
+      const wBtn = document.getElementById("welcomeSoundBtn");
+      const gBtn = document.getElementById("gameSoundBtn");
+      if (wBtn) wBtn.textContent = gameState.soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+      if (gBtn) gBtn.textContent = gameState.soundEnabled ? "🔊" : "🔇";
+    }
+
+    /* ==========================================================================
+       4. WELCOME SCREEN & GAME INITIALIZATION
+       ========================================================================== */
+    function selectOption(key, value, btnEl) {
+      playSound("pop");
+      gameState[key] = value;
+      const parent = btnEl.parentElement;
+      parent.querySelectorAll(".pill-choice").forEach(b => b.classList.remove("selected"));
+      btnEl.classList.add("selected");
+      saveState();
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildDeckQueue() {
+      let filtered = ADJECTIVE_DECK;
+      if (gameState.difficulty !== "all") {
+        filtered = ADJECTIVE_DECK.filter(c => c.difficulty === gameState.difficulty);
+      }
+      let shuffled = shuffleArray(filtered);
+      while (shuffled.length < gameState.roundLength) {
+        shuffled = shuffled.concat(shuffleArray(filtered));
+      }
+      return shuffled.slice(0, gameState.roundLength);
+    }
+
+    function startNewGame() {
+      playSound("correct");
+      gameState.teams = [
+        { score: 0, stars: 0 },
+        { score: 0, stars: 0 },
+        { score: 0, stars: 0 },
+        { score: 0, stars: 0 }
+      ];
+      gameState.activeTeamIndex = 0;
+      gameState.activeRoleIndex = 0;
+      gameState.cardsPlayedCount = 0;
+      gameState.collectedByCategory = { quality: [], quantity: [], number: [] };
+      gameState.deckQueue = buildDeckQueue();
+      gameState.currentCard = gameState.deckQueue.shift();
+      gameState.screen = "gameplay";
+      gameState.cardSelectedForTap = false;
+
+      saveState();
+      switchScreen("gameplay");
+      renderGameplay();
+    }
+
+    function resumeSavedGame() {
+      playSound("pop");
+      if (!gameState.currentCard && gameState.deckQueue.length > 0) {
+        gameState.currentCard = gameState.deckQueue.shift();
+      }
+      if (!gameState.currentCard) {
+        startNewGame();
+        return;
+      }
+      gameState.screen = "gameplay";
+      switchScreen("gameplay");
+      renderGameplay();
+    }
+
+    function switchScreen(screenName) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      if (screenName === "welcome") document.getElementById("welcomeScreen").classList.add("active");
+      if (screenName === "gameplay") document.getElementById("gameplayScreen").classList.add("active");
+      if (screenName === "victory") document.getElementById("victoryScreen").classList.add("active");
+    }
+
+    /* ==========================================================================
+       5. GAMEPLAY RENDERING & TEAM MANAGEMENT
+       ========================================================================== */
+    function renderGameplay() {
+      renderScoreboard();
+      renderRoles();
+      renderCurrentCard();
+      renderCollectedChips();
+      updateStepTracker(2);
+
+      const totalCards = gameState.roundLength;
+      const currentNum = Math.min(gameState.cardsPlayedCount + 1, totalCards);
+      document.getElementById("cardProgressText").textContent = `Card ${currentNum} / ${totalCards}`;
+      document.getElementById("hintToggleBtn").textContent = gameState.hintsEnabled ? "💡 Hints: ON" : "💡 Hints: OFF";
+    }
+
+    function renderScoreboard() {
+      const grid = document.getElementById("scoreboardGrid");
+      grid.innerHTML = TEAMS_META.map((team, idx) => {
+        const data = gameState.teams[idx];
+        const isActive = idx === gameState.activeTeamIndex;
+        const starIcons = "⭐".repeat(Math.min(data.stars, 8)) + (data.stars > 8 ? `+${data.stars - 8}` : "");
+        return `
+          <div class="team-card ${team.className} ${isActive ? "active-turn" : ""}" onclick="selectTeam(${idx})" title="Click to switch active team">
+            <div class="team-info">
+              <div class="team-avatar">${team.mascot}</div>
+              <div>
+                <div class="team-name">${team.name}</div>
+                <div class="team-stickers">${starIcons || "Ready to play!"}</div>
+              </div>
+            </div>
+            <div class="team-score-badge">
+              <span class="team-score-num">${data.score}</span>
+              <span class="team-score-lbl">PTS</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectTeam(idx) {
+      playSound("pop");
+      gameState.activeTeamIndex = idx;
+      saveState();
+      renderScoreboard();
+    }
+
+    function setActiveRole(roleIdx) {
+      playSound("pop");
+      gameState.activeRoleIndex = roleIdx;
+      saveState();
+      renderRoles();
+    }
+
+    function rotateRole() {
+      playSound("pop");
+      gameState.activeRoleIndex = (gameState.activeRoleIndex + 1) % 4;
+      saveState();
+      renderRoles();
+    }
+
+    function renderRoles() {
+      document.querySelectorAll(".role-chip").forEach((chip, idx) => {
+        chip.classList.toggle("active-role", idx === gameState.activeRoleIndex);
+      });
+    }
+
+    function toggleVisualHints() {
+      playSound("pop");
+      gameState.hintsEnabled = !gameState.hintsEnabled;
+      saveState();
+      renderGameplay();
+    }
+
+    function renderCurrentCard() {
+      const card = gameState.currentCard;
+      if (!card) return;
+
+      const cardEl = document.getElementById("activeWordCard");
+      cardEl.classList.toggle("selected-for-tap", gameState.cardSelectedForTap);
+
+      const diffEl = document.getElementById("cardDiffBadge");
+      diffEl.textContent = card.difficulty.toUpperCase();
+      diffEl.className = `diff-badge ${card.difficulty}`;
+
+      document.getElementById("cardEmoji").textContent = card.emoji;
+      document.getElementById("cardWordText").textContent = card.word;
+
+      const hintBox = document.getElementById("cardHintBox");
+      if (gameState.hintsEnabled) {
+        hintBox.style.display = "block";
+        hintBox.textContent = `💡 ${card.hint}`;
+      } else {
+        hintBox.style.display = "none";
+      }
+    }
+
+    function renderCollectedChips() {
+      ["quality", "quantity", "number"].forEach(cat => {
+        const container = document.getElementById(`collected-${cat}`);
+        const words = gameState.collectedByCategory[cat] || [];
+        container.innerHTML = words.slice(-8).map(w => `<span class="mini-word-chip">${w}</span>`).join("");
+      });
+    }
+
+    function updateStepTracker(activeStep) {
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById(`step${i}`);
+        if (!el) continue;
+        el.classList.remove("done", "current");
+        if (i < activeStep) el.classList.add("done");
+        else if (i === activeStep) el.classList.add("current");
+      }
+    }
+
+    function pickRandomCard() {
+      playSound("pop");
+      if (gameState.deckQueue.length === 0) {
+        gameState.deckQueue = buildDeckQueue();
+      }
+      // Put current card back and shuffle
+      if (gameState.currentCard) {
+        gameState.deckQueue.push(gameState.currentCard);
+        gameState.deckQueue = shuffleArray(gameState.deckQueue);
+      }
+      gameState.currentCard = gameState.deckQueue.shift();
+      gameState.cardSelectedForTap = false;
+      saveState();
+      renderCurrentCard();
+    }
+
+    function nextTurnAndCard() {
+      closeFeedbackModal();
+      gameState.cardsPlayedCount += 1;
+
+      if (gameState.cardsPlayedCount >= gameState.roundLength) {
+        showVictoryScreen();
+        return;
+      }
+
+      if (gameState.deckQueue.length === 0) {
+        gameState.deckQueue = buildDeckQueue();
+      }
+      gameState.currentCard = gameState.deckQueue.shift();
+      gameState.cardSelectedForTap = false;
+
+      // Advance active team and rotate student role automatically
+      gameState.activeTeamIndex = (gameState.activeTeamIndex + 1) % 4;
+      gameState.activeRoleIndex = (gameState.activeRoleIndex + 1) % 4;
+
+      saveState();
+      renderGameplay();
+    }
+
+    /* ==========================================================================
+       6. POINTER DRAG-AND-DROP + TAP-TO-SORT INTERACTION (100% TOUCH & MOUSE READY)
+       ========================================================================== */
+    const wordCardEl = document.getElementById("activeWordCard");
+    let isPointerDown = false;
+    let isDraggingCard = false;
+    let startX = 0;
+    let startY = 0;
+
+    wordCardEl.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".speak-btn")) return;
+      isPointerDown = true;
+      isDraggingCard = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      wordCardEl.setPointerCapture(e.pointerId);
+    });
+
+    wordCardEl.addEventListener("pointermove", (e) => {
+      if (!isPointerDown) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+
+      if (!isDraggingCard && Math.hypot(dx, dy) > 8) {
+        isDraggingCard = true;
+        wordCardEl.classList.add("dragging");
+        updateStepTracker(3);
+      }
+
+      if (isDraggingCard) {
+        wordCardEl.style.transform = `translate(${dx}px, ${dy}px) scale(1.07) rotate(${dx * 0.03}deg)`;
+        highlightBasketUnderPoint(e.clientX, e.clientY);
+      }
+    });
+
+    wordCardEl.addEventListener("pointerup", (e) => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      wordCardEl.releasePointerCapture(e.pointerId);
+
+      if (isDraggingCard) {
+        isDraggingCard = false;
+        wordCardEl.classList.remove("dragging");
+        wordCardEl.style.transform = "";
+        const targetBasket = getBasketUnderPoint(e.clientX, e.clientY);
+        clearBasketHighlights();
+
+        if (targetBasket) {
+          evaluateDrop(targetBasket.dataset.category, e.clientX, e.clientY);
+        }
+      } else {
+        // Treated as a tap/click to toggle selection for accessible two-tap sorting
+        playSound("pop");
+        gameState.cardSelectedForTap = !gameState.cardSelectedForTap;
+        wordCardEl.classList.toggle("selected-for-tap", gameState.cardSelectedForTap);
+        if (gameState.cardSelectedForTap) {
+          updateStepTracker(3);
+          speakCurrentWord();
+        }
+      }
+    });
+
+    function getBasketUnderPoint(x, y) {
+      const baskets = document.querySelectorAll(".basket-zone");
+      for (const b of baskets) {
+        const rect = b.getBoundingClientRect();
+        if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+          return b;
+        }
+      }
+      return null;
+    }
+
+    function highlightBasketUnderPoint(x, y) {
+      clearBasketHighlights();
+      const b = getBasketUnderPoint(x, y);
+      if (b) b.classList.add("drag-over");
+    }
+
+    function clearBasketHighlights() {
+      document.querySelectorAll(".basket-zone").forEach(b => b.classList.remove("drag-over"));
+    }
+
+    function handleBasketTap(category) {
+      // Allows clicking/tapping a basket directly (especially helpful on smartboards)
+      const basketEl = document.querySelector(`.basket-zone[data-category="${category}"]`);
+      const rect = basketEl.getBoundingClientRect();
+      evaluateDrop(category, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+
+    /* ==========================================================================
+       7. ANSWER EVALUATION, STAR BURST ANIMATION & SENTENCE BONUS MODAL
+       ========================================================================== */
+    function evaluateDrop(chosenCategory, fxX, fxY) {
+      const card = gameState.currentCard;
+      if (!card) return;
+
+      const team = gameState.teams[gameState.activeTeamIndex];
+      const teamMeta = TEAMS_META[gameState.activeTeamIndex];
+
+      if (chosenCategory === card.category) {
+        // CORRECT BASKET!
+        playSound("correct");
+        team.score += 1;
+        team.stars += 1;
+        gameState.cardSelectedForTap = false;
+
+        if (!gameState.collectedByCategory[chosenCategory].includes(card.word)) {
+          gameState.collectedByCategory[chosenCategory].push(card.word);
+        }
+
+        spawnStarBurst(fxX, fxY, ["⭐", "🌟", "✨", "🎉"]);
+        saveState();
+        renderScoreboard();
+        renderCollectedChips();
+        updateStepTracker(4);
+
+        openCorrectModal(card, teamMeta);
+      } else {
+        // INCORRECT BASKET
+        playSound("wrong");
+        gameState.cardSelectedForTap = false;
+        renderCurrentCard();
+        openWrongModal(card, chosenCategory);
+      }
+    }
+
+    function spawnStarBurst(x, y, symbols) {
+      const layer = document.getElementById("fxLayer");
+      for (let i = 0; i < 16; i++) {
+        const p = document.createElement("div");
+        p.className = "fx-particle";
+        p.textContent = symbols[i % symbols.length];
+        p.style.left = `${x}px`;
+        p.style.top = `${y}px`;
+        const angle = (Math.PI * 2 * i) / 16 + (Math.random() * 0.3);
+        const dist = 90 + Math.random() * 140;
+        p.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        p.style.setProperty("--dy", `${Math.sin(angle) * dist - 40}px`);
+        layer.appendChild(p);
+        setTimeout(() => p.remove(), 1650);
+      }
+    }
+
+    const CATEGORY_LABELS = {
+      quality: "Blue Basket (Adjective of Quality)",
+      quantity: "Green Basket (Adjective of Quantity)",
+      number: "Purple Basket (Adjective of Number)"
+    };
+
+    function openCorrectModal(card, teamMeta) {
+      const modal = document.getElementById("feedbackModal");
+      document.getElementById("modalStars").textContent = "⭐⭐⭐";
+      const titleEl = document.getElementById("modalTitle");
+      titleEl.textContent = `Awesome, ${teamMeta.name}! +1 Point!`;
+      titleEl.className = "modal-title";
+
+      document.getElementById("modalDesc").innerHTML =
+        `<strong>"${card.word}"</strong> belongs in the <strong>${CATEGORY_LABELS[card.category]}</strong>.`;
+
+      const sentenceBox = document.getElementById("sentenceChallengeBox");
+      sentenceBox.style.display = "block";
+      document.getElementById("sentenceTargetWord").textContent = card.word;
+      document.getElementById("studentSentenceInput").value = "";
+
+      const exReveal = document.getElementById("exampleSentenceReveal");
+      exReveal.textContent = `💡 Example: "${card.example}"`;
+      exReveal.classList.remove("visible");
+
+      document.getElementById("modalActions").innerHTML = `
+        <button class="btn-3d btn-success" onclick="awardSentenceBonus()">🌟 +1 Sentence Bonus & Next</button>
+        <button class="btn-3d btn-neutral" onclick="nextTurnAndCard()">⏭️ Next Card</button>
+      `;
+
+      modal.classList.add("open");
+    }
+
+    function openWrongModal(card, chosenCategory) {
+      const modal = document.getElementById("feedbackModal");
+      document.getElementById("modalStars").textContent = "🤔💡";
+      const titleEl = document.getElementById("modalTitle");
+      titleEl.textContent = "Not Quite! Try Again!";
+      titleEl.className = "modal-title wrong";
+
+      document.getElementById("modalDesc").innerHTML =
+        `You placed <strong>"${card.word}"</strong> in the ${CATEGORY_LABELS[chosenCategory]}.<br><br>
+         <em>Clue:</em> ${card.hint}`;
+
+      document.getElementById("sentenceChallengeBox").style.display = "none";
+
+      document.getElementById("modalActions").innerHTML = `
+        <button class="btn-3d btn-primary" onclick="closeFeedbackModal()">🔄 Try Another Basket</button>
+        <button class="btn-3d btn-neutral" onclick="nextTurnAndCard()">⏭️ Skip Card</button>
+      `;
+
+      modal.classList.add("open");
+    }
+
+    function toggleExampleSentence() {
+      playSound("pop");
+      document.getElementById("exampleSentenceReveal").classList.toggle("visible");
+    }
+
+    function awardSentenceBonus() {
+      playSound("bonus");
+      const team = gameState.teams[gameState.activeTeamIndex];
+      team.score += 1;
+      team.stars += 1;
+      spawnStarBurst(window.innerWidth / 2, window.innerHeight / 2, ["🌟", "🏆", "💫", "👏"]);
+      saveState();
+      renderScoreboard();
+      nextTurnAndCard();
+    }
+
+    function closeFeedbackModal() {
+      document.getElementById("feedbackModal").classList.remove("open");
+    }
+
+    /* ==========================================================================
+       8. FINAL VICTORY SCREEN & UDL CELEBRATION
+       ========================================================================== */
+    function finishGameEarly() {
+      showVictoryScreen();
+    }
+
+    function showVictoryScreen() {
+      playSound("victory");
+      gameState.screen = "victory";
+      saveState();
+      switchScreen("victory");
+
+      // Launch celebratory confetti across screen
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+          spawnStarBurst(
+            (window.innerWidth * (i + 1)) / 5,
+            window.innerHeight * 0.35,
+            ["🏆", "⭐", "🎉", "🎊", "🌈"]
+          );
+        }, i * 250);
+      }
+
+      // Find highest score
+      const maxScore = Math.max(...gameState.teams.map(t => t.score));
+      const winners = TEAMS_META.filter((_, idx) => gameState.teams[idx].score === maxScore);
+
+      const headlineEl = document.getElementById("winnerAnnouncement");
+      if (maxScore === 0) {
+        headlineEl.textContent = "🎉 Great Classroom Practice! 🎉";
+      } else if (winners.length === 1) {
+        headlineEl.textContent = `🏆 ${winners[0].name} Wins the Trophy! 🏆`;
+      } else {
+        headlineEl.textContent = `🏆 Tie Champions: ${winners.map(w => w.name).join(" & ")}! 🏆`;
+      }
+
+      // Render all 4 teams with scores and UDL effort stickers
+      const podiumGrid = document.getElementById("finalPodiumGrid");
+      podiumGrid.innerHTML = TEAMS_META.map((team, idx) => {
+        const data = gameState.teams[idx];
+        const isWinner = data.score === maxScore && maxScore > 0;
+        return `
+          <div class="podium-card ${isWinner ? "champion-card" : ""}">
+            <div style="font-size:2.4rem;">${isWinner ? "👑 " + team.mascot : team.mascot}</div>
+            <div style="font-weight:900;font-size:1.2rem;">${team.name}</div>
+            <div style="font-size:2rem;font-weight:900;color:#0984e3;">${data.score} <span style="font-size:0.9rem;color:#64748b;">PTS</span></div>
+            <div style="font-size:1rem;">${"⭐".repeat(Math.min(data.stars, 6)) || "⭐"}</div>
+            <div class="effort-sticker-badge">${team.sticker}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* ==========================================================================
+       9. RESET & STARTUP INITIALIZATION
+       ========================================================================== */
+    function confirmResetGame() {
+      playSound("pop");
+      document.getElementById("resetModal").classList.add("open");
+    }
+
+    function closeResetModal() {
+      document.getElementById("resetModal").classList.remove("open");
+    }
+
+    function executeFullReset() {
+      closeResetModal();
+      resetAndGoHome();
+    }
+
+    function resetAndGoHome() {
+      playSound("pop");
+      localStorage.removeItem(STORAGE_KEY);
+      gameState.screen = "welcome";
+      gameState.teams = [
+        { score: 0, stars: 0 },
+        { score: 0, stars: 0 },
+        { score: 0, stars: 0 },
+        { score: 0, stars: 0 }
+      ];
+      gameState.cardsPlayedCount = 0;
+      gameState.currentCard = null;
+      document.getElementById("resumeSavedBtn").style.display = "none";
+      switchScreen("welcome");
+    }
+
+    window.onload = function () {
+      const hasSaved = loadState();
+      updateSoundButtons();
+
+      // Sync welcome screen pill selectors with saved preferences
+      document.querySelectorAll("#difficultySelector .pill-choice").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.val === gameState.difficulty);
+      });
+      document.querySelectorAll("#roundLengthSelector .pill-choice").forEach(btn => {
+        btn.classList.toggle("selected", Number(btn.dataset.val) === Number(gameState.roundLength));
+      });
+
+      if (hasSaved && gameState.screen === "gameplay" && gameState.currentCard) {
+        document.getElementById("resumeSavedBtn").style.display = "inline-flex";
+        switchScreen("gameplay");
+        renderGameplay();
+      } else if (hasSaved && gameState.screen === "victory") {
+        showVictoryScreen();
+      } else {
+        switchScreen("welcome");
+      }
+    };
+  </script>
+</body>
+</html>
